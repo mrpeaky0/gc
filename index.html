@@ -1,0 +1,88 @@
+<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8">
+<title>GC Calendar</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Tap the days you can't do and see when everyone's free.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b6434">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="GC Calendar"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:title" content="GC Calendar"><meta property="og:description" content="Tap the days you can't do and see when everyone's free.">
+<meta property="og:image" content="https://mrpeaky0.github.io/gc/icon-512.png">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b120e);--ink:light-dark(#0d2417,#eef6f0);--soft:light-dark(#f0f3f1,#1a241e);--mut:light-dark(#55665c,#a3b5a9);--off:light-dark(#c9efd6,#17522f);--dot:light-dark(#0f7a40,#5fd48e);--deep:#0b6434;--no:#ff5a4f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Rubik,-apple-system,system-ui,"Segoe UI",Roboto,sans-serif}
+h1,h2,p{margin:0}h1{font-size:22px;line-height:1.2;font-weight:600}h2{font-size:22px;line-height:1.25;font-weight:600}
+.w{max-width:960px;margin:auto;padding-inline:20px}main{padding:28px 0 56px}
+header{background:var(--deep);color:#fff;padding:calc(20px + env(safe-area-inset-top)) 0 28px;position:relative;overflow:hidden;border-radius:0 0 32px 32px}header .w{position:relative}
+.art{position:absolute;right:-24px;bottom:-34px;display:grid;grid-template-columns:repeat(3,54px);gap:9px;transform:rotate(-12deg)}.art b{height:54px;border-radius:16px;background:#ffffff14}.art .r{background:var(--no)}.art .o{opacity:0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}.top button{background:#ffffff24;color:#fff;font-size:15px}
+#note{color:#d3ecdc;font-size:15px}#hero{margin-top:32px;max-width:78%}#hero p{color:#d3ecdc}#hero strong{display:block;color:#fff;font-size:clamp(38px,11vw,64px);line-height:1.02;font-weight:800;letter-spacing:-.03em;margin:6px 0 12px;text-wrap:balance}
+button,input{font:inherit;color:inherit;border:0;border-radius:16px;min-height:48px;background:var(--soft)}
+button{padding:8px 18px;font-weight:600;cursor:pointer}input{padding:10px 16px;width:100%}
+.main{background:var(--deep);color:#fff;flex:none}:focus-visible{outline:3px solid #2f7cff;outline-offset:2px}[hidden]{display:none!important}
+.cal{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:36px 32px;margin:28px 0}
+.g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:10px}.g>span{text-align:center;color:var(--mut);font-size:13px}
+.g button{position:relative;padding:8px 0 10px;min-height:56px;display:flex;flex-direction:column;align-items:center;gap:3px;line-height:1.2;transition:transform .12s}.g button:active{transform:scale(.92)}.g b{font-weight:500}
+.g .all{background:var(--off)}.some::after{content:"";position:absolute;bottom:5px;height:6px;width:6px;border-radius:3px;background:var(--dot)}
+.g button.x{background:var(--no);color:#1d0300}.g .x b{font-weight:800}.g button:disabled{background:none;color:var(--mut);cursor:default}
+.hol{color:var(--mut);font-size:15px}.key{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px;font-size:15px}.key span{display:flex;align-items:center;gap:7px}.key b{width:20px;height:20px;border-radius:7px;background:var(--off)}.key .k1{background:var(--no)}.key .k3{width:8px;height:8px;background:var(--dot)}
+.who{display:flex;flex-wrap:wrap;justify-content:center;gap:2px}
+i{font-style:normal;font-size:13px;font-weight:600;line-height:18px;width:18px;border-radius:9px;text-align:center;color:#111;background:var(--c)}
+ul{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:10px}li{display:flex;gap:14px;align-items:center;padding:14px 16px;background:var(--soft);border-radius:20px}li div{flex:1}li b{font-weight:600}
+li i{font-size:17px;width:42px;line-height:42px;border-radius:14px;flex:none}li.me i{background:var(--no)}
+#join form{display:flex;gap:10px;margin:14px 0 36px}.names{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+@media(prefers-reduced-motion:reduce){.g button{transition:none}}
+</style></head><body>
+<header><div class="art" aria-hidden="true"><b class="o"></b><b class="o"></b><b class="r"></b><b class="o"></b><b></b><b></b><b></b><b class="r"></b><b></b></div><div class="w"><div class="top"><div><h1>GC Calendar</h1><p id="note" role="status">Loading</p></div><button id="swap" hidden>Not you?</button></div><div id="hero" aria-live="polite"><p>Tap the days you can't do, then see when everyone's free.</p></div></div></header>
+<main class="w"><section id="join" hidden><h2>What's your name?</h2><form id="form"><input id="name" maxlength="24" aria-label="Your name" autocomplete="given-name"><button class="main">Start</button></form>
+<div id="known"><h2>Been here before? Tap your name</h2><div class="names" id="names"></div></div></section>
+<section id="app" hidden><h2>Tap the days you can't do</h2><div class="key"><span><b class="k1"></b>Can't do</span><span><b></b>All schools off</span><span><b class="k3"></b>Some off</span><span><i style="--c:#74c5ff">A</i>Friend can't</span></div><div class="cal" id="cal"></div><button id="more">Show more months</button>
+</section></main>
+<script>
+(function(){
+const G=(new URLSearchParams(location.search).get('g')||'main').toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,20)||'main',API='https://script.google.com/macros/s/AKfycbxIWo4X9Dbd6l2PmtmoX5qWbTqhz5YL7-EtnjlCS415_jWWOSLSHVXEOJGggdXpW8YnAQ/exec',$=i=>document.getElementById(i),DAY=864e5,COL=['#ff9166','#74c5ff','#93dd7e','#e2a0ff','#ffd84d','#ff9fc4','#63dfcf'];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const call=async(fn,g,name,ranges)=>{const r=await fetch(fn==='getDates'?API+'?api=1&g='+g:API,fn==='getDates'?{cache:'no-store'}:{method:'POST',body:JSON.stringify({g,name,ranges})});const d=await r.json();if(!Array.isArray(d))throw new Error(d.error);return d};
+const now=new Date(),today=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/DAY;
+const first=i=>Date.UTC(now.getFullYear(),now.getMonth()+i,1)/DAY,f=(n,o)=>new Date(n*DAY).toLocaleDateString('en-GB',{timeZone:'UTC',...o}),dm={day:'numeric',month:'short'};
+const runs=a=>{const r=[];for(const n of[...new Set(a)].filter(n=>n>=today).sort((x,y)=>x-y)){const l=r[r.length-1];if(l&&l[1]===n-1)l[1]=n;else r.push([n,n])}return r};
+const HOL=[['Bosworth','20261219-20270104 20270213-20270221 20270320-20270404 20270529-20270606 20270710-20270830 20271016-20271024 20271218-20280104 20280219-20280227 20280408-20280423 20280527-20280604'],['Higham','20261219-20270103 20270213-20270221 20270326-20270411 20270529-20270606 20270722-20270831'],['BOA','20261219-20270104 20270213-20270221 20270326-20270411 20270529-20270606 20270722-20270831']].map(([k,s])=>[k,s.split(' ').map(x=>x.split('-').map(d=>Date.UTC(+d.slice(0,4),d.slice(4,6)-1,+d.slice(6))/DAY))]);
+const off=n=>HOL.filter(([,q])=>q.some(([a,b])=>n>=a&&n<=b)).map(h=>h[0]);
+const breaks=[];for(let n=today;n<today+560;n++){const o=off(n),k=o.length===3?'All schools':o.join(' and '),l=breaks[breaks.length-1];if(!k)continue;if(l&&l.k===k&&l.b===n-1)l.b=n;else breaks.push({k,a:n,b:n})}
+const caption=(a,z)=>breaks.filter(b=>b.a<=z&&b.b>=a).map(b=>b.k+' off '+f(b.a,dm)+(b.a===b.b?'':' to '+f(b.b,dm))).join('. ');
+const words=a=>runs(a).map(([x,y])=>x===y?f(x,dm):f(x,dm)+' to '+f(y,dm)).join(', ')||'Free every day so far';
+const key=n=>n.trim().toLowerCase();
+let me='',busy=[],people=[],shown=3,edits=0,saved=0,sending=false,timer,ready=false;
+const say=t=>{$('note').textContent=t};
+const others=()=>people.filter(p=>key(p.name)!==key(me)).sort((a,b)=>key(a.name)<key(b.name)?-1:1).map((p,i)=>({...p,c:COL[i%7]}));
+const tag=p=>`<i style="--c:${p.c}">${esc([...p.name][0].toUpperCase())}</i>`;
+const label=(n,P,x)=>f(n,{weekday:'long',day:'numeric',month:'long'})+(x||P.length?". Can't do: "+[...(x?['you']:[]),...P.map(p=>p.name)].join(', '):'. Everyone free')+(off(n).length?'. School holiday: '+off(n).join(', '):'');
+function hero(){const O=others(),ok=[];for(let n=today;n<today+560;n++)if(off(n).length===3&&!busy.includes(n)&&!O.some(p=>p.busy.includes(n)))ok.push(n);
+  const q=runs(ok).filter(([a,b])=>b>a),t=([a,b])=>f(a,new Date(a*DAY).getUTCMonth()===new Date(b*DAY).getUTCMonth()?{day:'numeric'}:dm)+' to '+f(b,dm);
+  $('hero').innerHTML=q.length?`<p>${O.length?"Next break everyone's free":"Next break you're free"}</p><strong>${t(q[0])}</strong><p>${q.length>1?'Then '+q.slice(1,3).map(t).join(' and '):q[0][1]-q[0][0]+1+' days'}</p>`+(O.length?'':'<p>Only you so far. Send your friends the link.</p>'):'<p>No school break works for everyone yet.</p>'}
+function list(){hero()}
+function draw(){const O=others();$('cal').innerHTML=Array.from({length:shown},(_,i)=>i).map(i=>{const a=first(i),s=Math.max(a,today-(new Date(today*DAY).getUTCDay()+6)%7),z=first(i+1)-1;let h=[...'MTWTFSS'].map(c=>`<span>${c}</span>`).join('');
+  for(let n=s;n<=z;n++){const x=busy.includes(n),P=O.filter(p=>p.busy.includes(n));h+=`<button data-d="${n}" class="${x&&n>=today?'x':''} ${n<today?'':['','some','some','all'][off(n).length]}" aria-pressed="${x}" aria-label="${esc(label(n,P,x))}" ${n<today?'disabled':''} ${n===s?`style="grid-column:${(new Date(n*DAY).getUTCDay()+6)%7+1}"`:''}><b>${n-a+1}</b><span class="who">${n<today?'':P.map(tag).join('')}</span></button>`}
+  return `<div><h2>${f(a,{month:'long',year:'numeric'})}</h2><p class="hol">${caption(a,z)}</p><div class="g">${h}</div></div>`}).join('');$('more').hidden=shown>17;list()}
+function join(n){n=n.replace(/\s+/g,' ').trim().slice(0,24);if(!n||!ready)return;const old=people.find(p=>key(p.name)===key(n));me=old?old.name:n;busy=old?old.busy.slice():[];
+  try{localStorage.setItem('free-me-'+G,me)}catch(e){}$('join').hidden=true;$('app').hidden=$('swap').hidden=false;say('Hi '+me);draw();if(!old){edits++;send()}}
+function ask(){me='';$('hero').innerHTML="<p>Tap the days you can't do, then see when everyone's free.</p>";busy=[];$('app').hidden=$('swap').hidden=true;$('join').hidden=false;$('known').hidden=!people.length;$('names').innerHTML=people.map((p,i)=>`<button data-i="${i}">${esc(p.name)}</button>`).join('');say('Pick your name')}
+async function send(){clearTimeout(timer);if(sending||edits===saved||!me)return;sending=true;const e=edits;say('Saving');
+  try{people=await call('saveDates',G,me,runs(busy));saved=e;say('Saved')}catch(x){say("Couldn't save. Trying again soon");timer=setTimeout(send,5000);sending=false;return}
+  sending=false;if(edits!==saved)send();else draw()}
+async function load(){if(sending||edits!==saved)return;const e=edits;try{const p=await call('getDates',G);if(edits!==e||sending)return;const was=JSON.stringify(people);people=p;
+  if(!ready){ready=true;let n='';try{n=localStorage.getItem('free-me-'+G)||''}catch(x){}n?join(n):ask();return}
+  if(JSON.stringify(p)!==was){if(me){const m=p.find(q=>key(q.name)===key(me));if(m)busy=m.busy.slice();draw()}else if(document.activeElement!==$('name'))ask()}}
+  catch(x){if(!ready){say("Couldn't load. Trying again");setTimeout(load,4000)}}}
+$('form').onsubmit=e=>{e.preventDefault();join($('name').value)};
+$('names').onclick=e=>{const i=e.target.dataset.i;if(i)join(people[i].name)};
+$('swap').onclick=()=>{if(edits!==saved){say('Still saving');return}ask()};
+$('more').onclick=()=>{shown=Math.min(18,shown+3);draw()};
+$('cal').onclick=e=>{const t=e.target.closest('button');if(!t)return;const n=+t.dataset.d,x=!busy.includes(n);busy=x?[...busy,n]:busy.filter(d=>d!==n);
+  t.classList.toggle('x',x);t.setAttribute('aria-pressed',x);t.setAttribute('aria-label',label(n,others().filter(p=>p.busy.includes(n)),x));list();edits++;clearTimeout(timer);timer=setTimeout(send,700)};
+setInterval(()=>{if(ready&&!document.hidden)load()},20000);document.addEventListener('visibilitychange',()=>{if(ready&&!document.hidden)load()});load();
+})();
+</script></body></html>
